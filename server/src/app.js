@@ -12,12 +12,34 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins }));
 app.use(express.json({ limit: '50kb' }));
-if (config.env !== 'test') app.use(morgan('tiny'));
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
+if (config.env !== 'test') {
+  app.use(morgan('tiny'));
+}
+
+// Homepage route
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    message: 'Helpdesk Ticket Management API is running!',
+    status: 'success'
+  });
+});
+
+// Health check route
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    message: 'Server is healthy'
+  });
+});
+
+// API routes
 app.use('/api', routes);
 
+// 404 handler
 app.use(notFoundHandler);
+
+// Error handler
 app.use(errorHandler);
 
 module.exports = app;
